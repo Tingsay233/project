@@ -111,6 +111,9 @@ ul.g{padding-left:20px;margin:6px 0}ul.g li{margin:4px 0}
   <div class="card"><h2 data-i18n="fav_h"></h2><div id="favs" class="chips"></div><div id="favEmpty" class="muted" data-i18n="fav_empty"></div></div>
   <div class="card"><h2 data-i18n="manual_h"></h2>
     <div class="row"><select id="foodSel"></select><button class="sm" style="flex:0 0 auto" onclick="addManual()" data-i18n="add"></button></div>
+    <h2 style="margin-top:16px" data-i18n="c_h"></h2>
+    <input id="cName" data-i18n-ph="c_name" style="margin-bottom:8px">
+    <div class="row"><input id="cKcal" type="number" inputmode="numeric" min="0" data-i18n-ph="c_kcal"><select id="cMeal"></select><button class="sm" style="flex:0 0 auto" onclick="addCustom()" data-i18n="add"></button></div>
   </div>
 </section>
 
@@ -257,7 +260,7 @@ zh:{
  setgoal_h:"先设置你的目标 👉",setgoal_p:"填写身体数据后，会自动算出你每天该吃多少卡路里。",setgoal_btn:"去设置",
  left:"还可以吃",kcal_goal:"千卡 / 目标",kcal:"千卡",protein:"蛋白质",carbs:"碳水",fat:"脂肪",
  ate_h:"今天吃了什么",ate_empty:"还没有记录，去「拍照」记第一餐吧 📷",manual_h:"手动添加",add:"添加",
- snap_btn:"拍照",pick_btn:"从相册上传",rdate:"记到哪一天（上传旧照片时可改日期）",ai_off:"服务器还没有设置 AI 密钥，拍照识别暂不可用。可先用「今日」页手动添加。",
+ c_bad:"请填写名称和大概的千卡数",c_h:"✏️ 自己输入（没拍照的餐）",c_name:"例如：荷包蛋 + 酱油鸡肉 + 饭",c_kcal:"千卡",snap_btn:"拍照",pick_btn:"从相册上传",rdate:"记到哪一天（上传旧照片时可改日期）",ai_off:"服务器还没有设置 AI 密钥，拍照识别暂不可用。可先用「今日」页手动添加。",
  today_lbl:"今天",back_today:"回到今天",week_h:"📅 最近 7 天（点一天可查看）",hint_help:"🤔 AI 看不出具体是什么菜？告诉它，它会按你说的重新估算：",hint_ph:"例如：咖喱马铃薯鸡肉",hint_btn:"重新估算",rename:"改名",rename_p:"这道菜叫什么？",
  adv_left:(n,m,x)=>`💡 今天还剩 ${n} 千卡。${m}建议吃约 ${x} 千卡。`,adv_snack:n=>`💡 今天的餐都记录了，还剩 ${n} 千卡，可以安排一份健康点心。`,adv_over:n=>`⚠️ 今天已超出目标 ${n} 千卡。别自责，之后少吃一点，散步 20 分钟约消耗 80 千卡。`,
  snap_tip:"💡 拍小一点的范围、光线要亮。包装零食可以拍包装正面，想更准就拍背面的营养标签。",busy:"🔍 AI 正在分析食物，请稍等…（最久约 1 分钟）",err_slow:"等太久了：网络很慢，或 Google 暂时没有回应。请检查网络，过一会儿再拍一次。",pw_need:"🔒 需要访问密码",pw_unlock:"解锁并继续",pw_wrong:"密码不对",set_h:"⚙️ 设置",set_gkey:"Gemini 密钥（免费，拍照识别用）",set_gkey_help:"在 aistudio.google.com/apikey 免费申请，只保存在这部手机上，不会上传到别处。",upd_h:"🔄 应用更新",upd_btn:"检查更新",upd_ver:"当前版本：build ",upd_latest:"✓ 已经是最新版本",upd_new:n=>`发现新版本 build ${n}`,upd_dl:"下载新版",upd_hint:"下载后点开安装即可覆盖更新，记录不会丢。",err_busy:"Google 的 AI 现在太忙了（很多人在用）。已自动试过其他模型，请 30 秒后再拍一次。",err_net:"连不上 Google。请检查手机网络（Wi-Fi/流量），并关闭 VPN 后再试。",need_key:"👉 拍照识别需要免费的 Gemini 密钥：到「计划」页底部「设置」里填写。",err_key:"密钥无效，请检查",err_quota:"免费额度暂时用完，请稍后再试",set_server:"自建服务器网址（可不填）",set_pw:"访问密码（如果服务器设置了）",set_save:"保存并测试",set_ok:"✓ 连接正常",set_fail:"✗ 连不上服务器，请检查网址",fav_h:"⭐ 常吃食物（点一下直接记入）",fav_empty:"还没有收藏。在拍照结果或今天的记录上点 ☆ 就能收藏。",fav_this:"⭐ 收藏这一餐，下次一键记录",fav_saved:"已收藏 ✓",adj_hint:"👆 份量或热量不对？点 − / + 调份量，也可以直接改右边的热量数字（比如照包装标签），✕ 去掉没吃的",reset:"↺ 恢复 AI 原始估算",log_it:"记入今天",meals:["早餐","午餐","晚餐","点心"],
@@ -294,7 +297,7 @@ en:{
  setgoal_h:"Set your goal first 👉",setgoal_p:"Enter your body stats and we'll calculate how many calories you should eat each day.",setgoal_btn:"Set up",
  left:"Left to eat",kcal_goal:"kcal / goal",kcal:"kcal",protein:"Protein",carbs:"Carbs",fat:"Fat",
  ate_h:"What I ate today",ate_empty:"Nothing logged yet — snap your first meal 📷",manual_h:"Add manually",add:"Add",
- snap_btn:"Take photo",pick_btn:"Upload from gallery",rdate:"Log to which day (change it for older photos)",ai_off:"The server has no AI key set, so photo recognition is off. Use manual add on the Today tab.",
+ c_bad:"Please enter a name and an approximate kcal",c_h:"✏️ Enter it yourself (no photo)",c_name:"e.g. fried egg + soy chicken + rice",c_kcal:"kcal",snap_btn:"Take photo",pick_btn:"Upload from gallery",rdate:"Log to which day (change it for older photos)",ai_off:"The server has no AI key set, so photo recognition is off. Use manual add on the Today tab.",
  today_lbl:"Today",back_today:"Back to today",week_h:"📅 Last 7 days (tap a day to view)",hint_help:"🤔 Can't the AI tell what the dish is? Tell it and it will re-estimate:",hint_ph:"e.g. potato chicken curry",hint_btn:"Re-estimate",rename:"Rename",rename_p:"What is this dish called?",
  adv_left:(n,m,x)=>`💡 ${n} kcal left today. About ${x} kcal for ${m}.`,adv_snack:n=>`💡 All meals logged, ${n} kcal left — room for a healthy snack.`,adv_over:n=>`⚠️ You're ${n} kcal over today. No guilt — eat a bit lighter later; a 20-min walk burns about 80 kcal.`,
  snap_tip:"💡 Get close and use good light. For packaged snacks, photograph the front of the pack — or the nutrition label on the back for better accuracy.",busy:"🔍 AI is analysing your food… (up to ~1 min)",err_slow:"Taking too long — your connection is slow or Google isn't responding. Check your network and try again in a moment.",pw_need:"🔒 Access password required",pw_unlock:"Unlock & continue",pw_wrong:"Wrong password",set_h:"⚙️ Settings",set_gkey:"Gemini API key (free, for photo recognition)",set_gkey_help:"Get one free at aistudio.google.com/apikey. It stays on this phone only.",upd_h:"🔄 App update",upd_btn:"Check for updates",upd_ver:"Current version: build ",upd_latest:"✓ You're on the latest version",upd_new:n=>`New version available: build ${n}`,upd_dl:"Download",upd_hint:"Open the downloaded file to update in place — your data is kept.",err_busy:"Google's AI is very busy right now. I already tried other models — please try again in 30 seconds.",err_net:"Can't reach Google. Check your phone's internet connection and turn off any VPN, then try again.",need_key:"👉 Photo recognition needs a free Gemini key: enter it in Plan → Settings (bottom).",err_key:"Invalid key, please check",err_quota:"Free quota reached, try again later",set_server:"Own server URL (optional)",set_pw:"Access password (if the server has one)",set_save:"Save & test",set_ok:"✓ Connected",set_fail:"✗ Can't reach the server, check the URL",fav_h:"⭐ Favorites (tap to log)",fav_empty:"No favorites yet. Tap ☆ on a photo result or a logged item to save it.",fav_this:"⭐ Save this meal as a favorite",fav_saved:"Saved ✓",adj_hint:"👆 Portion or calories off? Tap − / + to scale, or type the kcal directly (e.g. from the pack label). ✕ removes what you didn't eat",reset:"↺ Reset to AI estimate",log_it:"Log it",meals:["Breakfast","Lunch","Dinner","Snack"],
@@ -355,6 +358,7 @@ function applyLang(){
   $("foodSel").value = sel;
   const m = $("rMeal").value || guessMeal();
   $("rMeal").innerHTML = t("meals").map((x,i)=>`<option value="${i}">${x}</option>`).join(""); $("rMeal").value = m;
+  const cm = $("cMeal").value || guessMeal(); $("cMeal").innerHTML = $("rMeal").innerHTML; $("cMeal").value = cm;
   renderGuide(); renderPlan(); render(); renderProgress(); if (last) showResult(last, false);
   if (typeof checkStatus === "function") checkStatus();
   if (window.APP_CONFIG && APP_CONFIG.build && $("verTxt")) $("verTxt").textContent = t("upd_ver") + APP_CONFIG.build;
@@ -438,6 +442,13 @@ async function makeThumb(dataUrl, size = 96){
   c.getContext("2d").drawImage(img, (img.width-s0)/2, (img.height-s0)/2, s0, s0, 0, 0, size, size);
   return c.toDataURL("image/jpeg", .6);
 }
+// 没拍照的餐：自己输入名称和大概热量（记到当前查看的那一天）
+function addCustom(){
+  const name = $("cName").value.trim(), k = parseFloat($("cKcal").value);
+  if (!name || !(k > 0)) { alert(t("c_bad")); return; }
+  addEntry({name, meal:+$("cMeal").value, kcal:k, p:0, c:0, f:0}, viewDate);
+  $("cName").value = ""; $("cKcal").value = "";
+}
 function addManual(){
   const f = FOODS[$("foodSel").value];
   addEntry({name:f[lang==="zh"?0:1], meal:guessMeal(), kcal:f[2], p:f[3], c:f[4], f:f[5]});
@@ -460,7 +471,7 @@ function render(){
   const meals = t("meals"), isToday = viewDate === today();
   $("dayLbl").textContent = (isToday ? t("today_lbl") + " · " : "") + viewDate.slice(5);
   $("toToday").style.display = isToday ? "none" : "block";
-  $("log").innerHTML = log.map((e,i)=>`<div class="item"><div style="display:flex;align-items:center;min-width:0">${e.img?`<img class="thumb" src="${e.img}" alt="">`:""}<div style="min-width:0"><b>${esc(e.name)}</b><small>${meals[e.meal]??""} · ${t("protein")} ${Math.round(e.p)} · ${t("carbs")} ${Math.round(e.c)} · ${t("fat")} ${Math.round(e.f)}</small></div></div><div style="white-space:nowrap"><b>${Math.round(e.kcal)}</b> <button class="x" onclick="renameEntry(${i})" aria-label="rename">✎</button><button class="x" onclick="favEntry(${i})" aria-label="favorite">${isFav(e.name)?"★":"☆"}</button><button class="x" onclick="delEntry(${i})">✕</button></div></div>`).join("");
+  $("log").innerHTML = log.map((e,i)=>`<div class="item"><div style="display:flex;align-items:center;min-width:0">${e.img?`<img class="thumb" src="${e.img}" alt="">`:""}<div style="min-width:0"><b>${esc(e.name)}</b><small>${meals[e.meal]??""}${(e.p||e.c||e.f) ? ` · ${t("protein")} ${Math.round(e.p)} · ${t("carbs")} ${Math.round(e.c)} · ${t("fat")} ${Math.round(e.f)}` : ""}</small></div></div><div style="white-space:nowrap"><b>${Math.round(e.kcal)}</b> <button class="x" onclick="renameEntry(${i})" aria-label="rename">✎</button><button class="x" onclick="favEntry(${i})" aria-label="favorite">${isFav(e.name)?"★":"☆"}</button><button class="x" onclick="delEntry(${i})">✕</button></div></div>`).join("");
   renderAdvice(r.goal, left, log, isToday);
   renderWeek(r.goal);
   renderFavs();
