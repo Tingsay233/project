@@ -662,7 +662,7 @@ Output ONLY one JSON object, no other text, in this format:
 Cooked dishes in a pot, pan, bowl or plate (curry, meat, stir-fry, soup), drinks, snacks, packaged foods and fruit all count as food, even if the lighting is poor, the colours are unclear or it is not plated; set is_food to false only if there is no food or drink at all. If the photo shows food packaging (snacks, drinks, instant noodles, etc.), identify the product from the brand and wrapper, estimate calories for the whole pack (or one typical serving), use the product name as dish, and tip the user that photographing the nutrition label on the back is more accurate. If the wrapper is already opened and the contents are not visible, still estimate one pack of that product, set confidence to low and is_food to true. If the photo is blurry or dark, still make your best estimate and set confidence to low.
 For Southeast Asian / Chinese dishes (nasi lemak, char kway teow, Hainanese chicken rice, laksa, teh tarik, etc.) estimate based on how they are really cooked, and count oil and sauces.`};
 // 带超时的请求：网络很慢或对方不回应时，不会一直转圈，而是超时后报错
-let FETCH_MS = 30000, TOTAL_MS = 70000;
+let FETCH_MS = 25000, TOTAL_MS = 75000;
 function fetchT(url, opts = {}, ms = FETCH_MS){
   const c = new AbortController(), id = setTimeout(() => c.abort(), ms);
   return fetch(url, {...opts, signal: c.signal}).finally(() => clearTimeout(id));
@@ -695,6 +695,12 @@ async function googleReachable(){
   catch { return false; }                       // 三个都不通才算真的没网
 }
 function mkErr(msg, kind, diag){ const e = new Error(msg); e.kind = kind; e.diag = diag; return e; }
+// 每一轮最多试 3 个：版本最高的 2 个，加上最快的 lite（新模型慢或忙时，lite 通常很快）
+function pickAttempts(names){
+  const full = names.filter(n => !/lite/.test(n)), lite = names.filter(n => /lite/.test(n));
+  const out = full.slice(0, 2); if (lite[0]) out.push(lite[0]); else if (full[2]) out.push(full[2]);
+  return out;
+}
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hintText = h => !h ? "" : (lang==="zh"
   ? `\n\n用户补充说明：这道菜/食物是「${h}」。请据此识别并估算热量，不要再怀疑它是什么；is_food 设为 true，dish 就用这个名字。`
@@ -704,10 +710,12 @@ async function geminiDirect(b64, key, hint = "", budget = TOTAL_MS){
   const diag = [`img=${Math.round(b64.length*0.75/1024)}KB`, `online=${navigator.onLine}`];
   const deadline = Date.now() + budget;
   for (let round = 0; round < 2; round++) {          // 全部忙时，歇一下再来一轮
-    for (const model of names.slice(0,4)) {          // 一个模型不行就换下一个
+    for (const model of pickAttempts(names)) {       // 一个模型不行就换下一个
       if (Date.now() > deadline) { sawSlow = true; break; }
-      const gen = {responseMimeType:"application/json", maxOutputTokens:4096};
-      if (model.includes("2.5")) gen.thinkingConfig = {thinkingBudget:0};
+      const gen = {responseMimeType:"application/json", maxOutputTokens:2048};
+      // 新模型默认会先长时间「思考」再回答，识别食物不需要，关掉能快很多
+      if (/gemini-2\.5/.test(model)) gen.thinkingConfig = {thinkingBudget:0};
+      else if (/gemini-([3-9]|\d{2})/.test(model) && !store.get("nothink", false)) gen.thinkingConfig = {thinkingLevel:"minimal"};
       let res, d;
       try {
         ({res, d} = await fetchJ(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -721,6 +729,9 @@ async function geminiDirect(b64, key, hint = "", budget = TOTAL_MS){
         sawBusy = true; fetchFails++; await sleep(700); continue;      // 网络是通的但请求被断开
       }
       const msg = d.error?.message || "";
+      if (!res.ok) diag.push(`${model}: HTTP ${res.status} ${msg.slice(0,70)}`);
+      if (res.status === 400 && gen.thinkingConfig && /thinking/i.test(msg)) { // 这个模型不认「关闭思考」参数：以后不再带，换下一个继续
+        store.set("nothink", true); sawBusy = true; continue; }
       if (res.ok) {
         const txt = (d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
         const m = txt.match(/\{[\s\S]*\}/);
@@ -763,7 +774,7 @@ async function analyze(hint = ""){
       try { j = await geminiDirect(pending.split(",")[1], gkey, hint, 60000); }
       catch (e) {
         const netish = e.kind === "net" || e.kind === "slow" || e.kind === "fetchfail" || e.name === "AbortError" || /Failed to fetch|Load failed|NetworkError/i.test(e.message);
-        if (!netish) throw e;
+        if (!netish || pending.length * 0.75 / 1024 < 150) throw e;   // 图片本来就小，换小图没有意义
         // 网络类失败：手机流量上传大图容易断，换一张更小的图再试一次
         $("busy").textContent = t("busy_retry");
         const small = await downscale(pending, 800, .7);
