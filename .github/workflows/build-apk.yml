@@ -36,6 +36,8 @@ jobs:
           npx cap sync android
           # 拍照需要相机权限
           sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          # 记录提醒（本地通知）需要通知权限（Android 13+）
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application#' android/app/src/main/AndroidManifest.xml
 
       # 每次构建的版本号递增，系统才会把新包当成「更新」而不是冲突
       - name: Set version code

@@ -71,7 +71,14 @@ ul.g{padding-left:20px;margin:6px 0}ul.g li{margin:4px 0}
 .item.off{opacity:.4}.item.off .nm{text-decoration:line-through}
 .adj{font-size:12px;color:var(--sub);margin:6px 0 0}
 .link{background:none;color:var(--g);width:auto;padding:4px 0;font-size:13px;font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{background:var(--bg);color:var(--sub);border:1px solid var(--line);padding:8px;font-size:14px}
+.seg button.on{background:var(--g2);color:var(--g);border-color:var(--g)}
+.sec{background:var(--g2);color:var(--g)}
+.chipb{background:var(--g2);color:var(--g);width:auto;padding:6px 12px;font-size:14px;border-radius:99px;display:inline-block;margin:0}
+.warnbox{background:var(--card);border:1px solid var(--warn);color:var(--ink)}
+textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:4px;min-height:90px;font-size:12px}
 .chip{display:flex;align-items:center;background:var(--g2);color:var(--ink);border-radius:99px;padding:4px 4px 4px 12px;font-size:14px;gap:6px}
 .chip b{cursor:pointer}.chip small{color:var(--sub)}.chip .x{padding:2px 8px}
 .down{color:var(--g)}.up{color:var(--bad)}
@@ -87,6 +94,7 @@ ul.g{padding-left:20px;margin:6px 0}ul.g li{margin:4px 0}
   <div class="top"><h1 data-i18n="h_today"></h1></div>
   <div class="datenav"><button class="x" onclick="shiftDay(-1)" aria-label="prev">‹</button><b id="dayLbl"></b><button class="x" onclick="shiftDay(1)" aria-label="next">›</button></div>
   <button class="link" id="toToday" style="display:none;margin:-6px auto 8px" onclick="viewDate=today();render()" data-i18n="back_today"></button>
+  <div id="lowAlert" class="tip warnbox" style="display:none;margin:0 0 12px"></div>
   <div class="card" id="noProfile" style="display:none">
     <h2 data-i18n="setgoal_h"></h2>
     <p class="muted" data-i18n="setgoal_p"></p>
@@ -107,7 +115,7 @@ ul.g{padding-left:20px;margin:6px 0}ul.g li{margin:4px 0}
   <div class="card"><h2 data-i18n="ate_h"></h2><div id="log"></div>
     <div id="empty" class="muted" style="padding:6px 0" data-i18n="ate_empty"></div>
   </div>
-  <div class="card"><h2 data-i18n="week_h"></h2><div id="week"></div></div>
+  <div class="card"><h2 data-i18n="week_h"></h2><div id="week"></div><div id="weekAvg" class="muted" style="margin-top:8px"></div></div>
   <div class="card"><h2 data-i18n="fav_h"></h2><div id="favs" class="chips"></div><div id="favEmpty" class="muted" data-i18n="fav_empty"></div></div>
   <div class="card"><h2 data-i18n="manual_h"></h2>
     <div class="row"><select id="foodSel"></select><button class="sm" style="flex:0 0 auto" onclick="addManual()" data-i18n="add"></button></div>
@@ -122,13 +130,14 @@ ul.g{padding-left:20px;margin:6px 0}ul.g li{margin:4px 0}
   <div class="top"><h1 data-i18n="h_snap"></h1></div>
   <div class="card">
     <img id="preview" alt="">
+    <div class="seg"><button id="mFood" class="on" onclick="setMode('food')" data-i18n="mode_food"></button><button id="mLabel" onclick="setMode('label')" data-i18n="mode_label"></button></div>
     <div class="drops">
       <label class="drop" for="file"><span>📷</span><b data-i18n="snap_btn"></b></label>
       <label class="drop" for="fileGal"><span>🖼️</span><b data-i18n="pick_btn"></b></label>
     </div>
     <input id="file" type="file" accept="image/*" capture="environment" hidden>
     <input id="fileGal" type="file" accept="image/*" hidden>
-    <div class="muted" style="margin-top:10px" data-i18n="snap_tip"></div>
+    <div id="snapTip" class="muted" style="margin-top:10px" data-i18n="snap_tip"></div>
     <div id="aiOff" class="err" style="display:none"></div>
     <div id="busy" class="muted" style="display:none;margin-top:10px" data-i18n="busy"></div>
     <div id="err" class="err"></div>
@@ -147,6 +156,7 @@ ul.g{padding-left:20px;margin:6px 0}ul.g li{margin:4px 0}
       <div style="text-align:right"><div class="big" id="rKcal"></div><span class="muted" data-i18n="kcal"></span></div>
     </div>
     <div class="adj" data-i18n="adj_hint"></div>
+    <div id="rServ" class="chips" style="margin:8px 0"></div>
     <div id="rItems" style="margin-top:4px"></div>
     <button class="link" onclick="resetItems()" data-i18n="reset"></button>
     <div class="muted" id="rMac" style="margin-top:8px"></div>
@@ -228,6 +238,22 @@ ul.g{padding-left:20px;margin:6px 0}ul.g li{margin:4px 0}
     <button class="link" style="margin-top:8px" onclick="speedTest()" data-i18n="spd_btn"></button>
     <pre id="spdOut" class="muted" style="white-space:pre-wrap;word-break:break-all;margin:6px 0 0;font-size:12px"></pre>
   </div>
+  <div class="card"><h2 data-i18n="bk_h"></h2>
+    <div class="muted" data-i18n="bk_help"></div>
+    <div class="row" style="margin-top:10px"><button onclick="exportData()" data-i18n="bk_export"></button><button class="sec" onclick="importData()" data-i18n="bk_import"></button></div>
+    <label class="chipb" style="margin-top:10px;cursor:pointer" for="bkFile" data-i18n="bk_file"></label>
+    <input id="bkFile" type="file" accept=".json,.txt,application/json,text/plain" hidden>
+    <textarea id="bkBox" data-i18n-ph="bk_ph" style="margin-top:10px"></textarea>
+    <div id="bkMsg" class="muted" style="margin-top:6px"></div>
+  </div>
+  <div class="card"><h2 data-i18n="rem_h"></h2>
+    <div class="muted" data-i18n="rem_help"></div>
+    <div class="row" style="align-items:center;margin-top:10px"><label style="margin:0;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)"><input type="checkbox" id="remB" style="width:auto;margin:0"><span data-i18n="rem_b"></span></label><input type="time" id="remBt" style="margin:0"></div>
+    <div class="row" style="align-items:center;margin-top:8px"><label style="margin:0;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)"><input type="checkbox" id="remL" style="width:auto;margin:0"><span data-i18n="rem_l"></span></label><input type="time" id="remLt" style="margin:0"></div>
+    <div class="row" style="align-items:center;margin-top:8px"><label style="margin:0;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)"><input type="checkbox" id="remD" style="width:auto;margin:0"><span data-i18n="rem_d"></span></label><input type="time" id="remDt" style="margin:0"></div>
+    <button style="margin-top:12px" onclick="saveRemind()" data-i18n="rem_save"></button>
+    <div id="remMsg" class="muted" style="margin-top:8px"></div>
+  </div>
   <div class="card" id="updCard" style="display:none"><h2 data-i18n="upd_h"></h2>
     <div class="muted" id="verTxt" style="margin-bottom:10px"></div>
     <button onclick="checkUpdate(true)" data-i18n="upd_btn"></button>
@@ -269,7 +295,11 @@ zh:{
  c_bad:"请填写名称和大概的千卡数",nf_help:"🤔 AI 没认出来？告诉它这是什么，会用同一张照片重新估算：",hint_ph2:"例如：Apollo Layer Cake",c_h:"✏️ 自己输入（没拍照的餐）",c_name:"例如：荷包蛋 + 酱油鸡肉 + 饭",c_kcal:"千卡",snap_btn:"拍照",pick_btn:"从相册上传",rdate:"记到哪一天（上传旧照片时可改日期）",ai_off:"服务器还没有设置 AI 密钥，拍照识别暂不可用。可先用「今日」页手动添加。",
  today_lbl:"今天",back_today:"回到今天",week_h:"📅 最近 7 天（点一天可查看）",hint_help:"🤔 AI 看不出具体是什么菜？告诉它，它会按你说的重新估算：",hint_ph:"例如：咖喱马铃薯鸡肉",hint_btn:"重新估算",rename:"改名",rename_p:"这道菜叫什么？",
  adv_left:(n,m,x)=>`💡 今天还剩 ${n} 千卡。${m}建议吃约 ${x} 千卡。`,adv_snack:n=>`💡 今天的餐都记录了，还剩 ${n} 千卡，可以安排一份健康点心。`,adv_over:n=>`⚠️ 今天已超出目标 ${n} 千卡。别自责，之后少吃一点，散步 20 分钟约消耗 80 千卡。`,
- snap_tip:"💡 拍小一点的范围、光线要亮。包装零食可以拍包装正面，想更准就拍背面的营养标签。",busy:"🔍 AI 正在分析食物，请稍等…（最久约 1 分钟）",spd_btn:"🩺 测试 AI 速度（排查拍照很慢）",spd_run:"测试中…最久约 1 分钟",spd_nokey:"请先填写 Gemini 密钥并保存",busy_retry:"🔄 网络不太顺，换小一点的图再试一次…",err_slow:"等太久了：网络很慢，或 Google 暂时没有回应。请检查网络，过一会儿再拍一次。",pw_need:"🔒 需要访问密码",pw_unlock:"解锁并继续",pw_wrong:"密码不对",set_h:"⚙️ 设置",set_gkey:"Gemini 密钥（免费，拍照识别用）",set_gkey_help:"在 aistudio.google.com/apikey 免费申请，只保存在这部手机上，不会上传到别处。",upd_h:"🔄 应用更新",upd_btn:"检查更新",upd_ver:"当前版本：build ",upd_latest:"✓ 已经是最新版本",upd_new:n=>`发现新版本 build ${n}`,upd_dl:"下载新版",upd_hint:"下载后点开安装即可覆盖更新，记录不会丢。",err_busy:"Google 的 AI 现在太忙了（很多人在用）。已自动试过其他模型，请 30 秒后再拍一次。",err_net:"连不上 Google。请检查手机网络（Wi-Fi/流量），并关闭 VPN 后再试。",need_key:"👉 拍照识别需要免费的 Gemini 密钥：到「计划」页底部「设置」里填写。",err_key:"密钥无效，请检查",err_quota:"免费额度暂时用完，请稍后再试",set_server:"自建服务器网址（可不填）",set_pw:"访问密码（如果服务器设置了）",set_save:"保存并测试",set_ok:"✓ 连接正常",set_fail:"✗ 连不上服务器，请检查网址",fav_h:"⭐ 常吃食物（点一下直接记入）",fav_empty:"还没有收藏。在拍照结果或今天的记录上点 ☆ 就能收藏。",fav_this:"⭐ 收藏这一餐，下次一键记录",fav_saved:"已收藏 ✓",adj_hint:"👆 份量或热量不对？点 − / + 调份量，也可以直接改右边的热量数字（比如照包装标签），✕ 去掉没吃的",reset:"↺ 恢复 AI 原始估算",log_it:"记入今天",meals:["早餐","午餐","晚餐","点心"],
+ snap_tip:"💡 拍小一点的范围、光线要亮。包装零食可以拍包装正面，想更准就拍背面的营养标签。",busy:"🔍 AI 正在分析食物，请稍等…（最久约 1 分钟）",mode_food:"🍽️ 食物",mode_label:"🏷️ 营养标签",snap_tip_label:"💡 拍包装背面的「营养标签」那张表：靠近、对焦、避开反光，让整张表格入镜。AI 会直接读出数字，你再选吃了几份。",serv_u:"份",per_serv:"每份",pack_has:n=>`一包共 ${n} 份`,how_many:"你吃了几份？",whole_pack:n=>`整包（${n}份）`,err_nolabel:"没读到营养标签。请靠近一点、对焦清楚、避开反光，让整张表格入镜后再试一次。",
+ bk_h:"💾 备份与恢复",bk_help:"你的记录只存在这部手机里，卸载 App 或换手机就会丢。定期备份一次，需要时可以恢复。（备份不含 Gemini 密钥和缩略图）",bk_export:"备份（分享/复制）",bk_import:"从下面的文字恢复",bk_file:"📂 选择备份文件",bk_ph:"备份文本会显示在这里。要恢复时，把备份文本粘贴到这里，再点「从下面的文字恢复」。",bk_shared:"✓ 已打开分享，请选择保存到哪里（笔记、WhatsApp「给自己发消息」、云端硬盘都可以）",bk_copied:"✓ 已复制到剪贴板，请粘贴到笔记或「给自己发消息」里保存",bk_manual:"请长按上面的文字，全选并复制，保存到安全的地方",bk_bad:"这不是有效的备份文字",bk_confirm:(d,w)=>`将用备份覆盖现在的记录（${d} 天饮食，${w} 条体重）。继续吗？`,bk_done:"✓ 已恢复",
+ low_h:"🤍 小提醒：最近吃得偏少",low_b:(a,g)=>`最近几天平均只记录到约 ${a} 千卡（你的目标是 ${g}）。吃太少会更累、更饿，也更容易之后一口气吃很多。如果只是没记全，可以忽略。看「一周平均」就好，不用每天都完美。`,low_ok:"知道了",week_avg:(a,g,n)=>`近 7 天平均 ${a} 千卡 / 目标 ${g}（只算有记录的 ${n} 天）`,
+ rem_h:"⏰ 记录提醒",rem_help:"每天定时提醒你记录饮食。只在手机 App 里可用。",rem_b:"早餐",rem_l:"午餐",rem_d:"晚餐",rem_save:"保存提醒",rem_web:"提醒只能在手机 App 里使用（网页版不支持）",rem_denied:"没有通知权限。请到手机「设置 → 应用 → 轻卡 → 通知」里允许。",rem_ok:"✓ 提醒已设置",rem_err:"设置失败：",rem_title:"轻卡 LightCal",rem_body:{b:"早餐吃了吗？吃完记一下 📝",l:"午餐记录一下吧，拍张照就好 📷",d:"晚餐记录一下吧，今天辛苦了 🌙"},
+ spd_btn:"🩺 测试 AI 速度（排查拍照很慢）",spd_run:"测试中…最久约 1 分钟",spd_nokey:"请先填写 Gemini 密钥并保存",busy_retry:"🔄 网络不太顺，换小一点的图再试一次…",err_slow:"等太久了：网络很慢，或 Google 暂时没有回应。请检查网络，过一会儿再拍一次。",pw_need:"🔒 需要访问密码",pw_unlock:"解锁并继续",pw_wrong:"密码不对",set_h:"⚙️ 设置",set_gkey:"Gemini 密钥（免费，拍照识别用）",set_gkey_help:"在 aistudio.google.com/apikey 免费申请，只保存在这部手机上，不会上传到别处。",upd_h:"🔄 应用更新",upd_btn:"检查更新",upd_ver:"当前版本：build ",upd_latest:"✓ 已经是最新版本",upd_new:n=>`发现新版本 build ${n}`,upd_dl:"下载新版",upd_hint:"下载后点开安装即可覆盖更新，记录不会丢。",err_busy:"Google 的 AI 现在太忙了（很多人在用）。已自动试过其他模型，请 30 秒后再拍一次。",err_net:"连不上 Google。请检查手机网络（Wi-Fi/流量），并关闭 VPN 后再试。",need_key:"👉 拍照识别需要免费的 Gemini 密钥：到「计划」页底部「设置」里填写。",err_key:"密钥无效，请检查",err_quota:"免费额度暂时用完，请稍后再试",set_server:"自建服务器网址（可不填）",set_pw:"访问密码（如果服务器设置了）",set_save:"保存并测试",set_ok:"✓ 连接正常",set_fail:"✗ 连不上服务器，请检查网址",fav_h:"⭐ 常吃食物（点一下直接记入）",fav_empty:"还没有收藏。在拍照结果或今天的记录上点 ☆ 就能收藏。",fav_this:"⭐ 收藏这一餐，下次一键记录",fav_saved:"已收藏 ✓",adj_hint:"👆 份量或热量不对？点 − / + 调份量，也可以直接改右边的热量数字（比如照包装标签），✕ 去掉没吃的",reset:"↺ 恢复 AI 原始估算",log_it:"记入今天",meals:["早餐","午餐","晚餐","点心"],
  conf:{high:"高",medium:"中",low:"低（建议手动调整）"},accuracy:"准确度",hscore:"减肥友好度",
  err_fail:"识别失败",err_nofood:"没有在照片里发现食物，请重拍一张。",err_img:"无法读取这张图片",this_meal:"这一餐",photo_meal:"拍照餐点",
  g:"克",
@@ -306,7 +336,11 @@ en:{
  c_bad:"Please enter a name and an approximate kcal",nf_help:"🤔 The AI couldn't tell? Tell it what this is and it will re-estimate from the same photo:",hint_ph2:"e.g. Apollo Layer Cake",c_h:"✏️ Enter it yourself (no photo)",c_name:"e.g. fried egg + soy chicken + rice",c_kcal:"kcal",snap_btn:"Take photo",pick_btn:"Upload from gallery",rdate:"Log to which day (change it for older photos)",ai_off:"The server has no AI key set, so photo recognition is off. Use manual add on the Today tab.",
  today_lbl:"Today",back_today:"Back to today",week_h:"📅 Last 7 days (tap a day to view)",hint_help:"🤔 Can't the AI tell what the dish is? Tell it and it will re-estimate:",hint_ph:"e.g. potato chicken curry",hint_btn:"Re-estimate",rename:"Rename",rename_p:"What is this dish called?",
  adv_left:(n,m,x)=>`💡 ${n} kcal left today. About ${x} kcal for ${m}.`,adv_snack:n=>`💡 All meals logged, ${n} kcal left — room for a healthy snack.`,adv_over:n=>`⚠️ You're ${n} kcal over today. No guilt — eat a bit lighter later; a 20-min walk burns about 80 kcal.`,
- snap_tip:"💡 Get close and use good light. For packaged snacks, photograph the front of the pack — or the nutrition label on the back for better accuracy.",busy:"🔍 AI is analysing your food… (up to ~1 min)",spd_btn:"🩺 Test AI speed (if photos are slow)",spd_run:"Testing… up to ~1 min",spd_nokey:"Enter and save your Gemini key first",busy_retry:"🔄 Connection is shaky — retrying with a smaller image…",err_slow:"Taking too long — your connection is slow or Google isn't responding. Check your network and try again in a moment.",pw_need:"🔒 Access password required",pw_unlock:"Unlock & continue",pw_wrong:"Wrong password",set_h:"⚙️ Settings",set_gkey:"Gemini API key (free, for photo recognition)",set_gkey_help:"Get one free at aistudio.google.com/apikey. It stays on this phone only.",upd_h:"🔄 App update",upd_btn:"Check for updates",upd_ver:"Current version: build ",upd_latest:"✓ You're on the latest version",upd_new:n=>`New version available: build ${n}`,upd_dl:"Download",upd_hint:"Open the downloaded file to update in place — your data is kept.",err_busy:"Google's AI is very busy right now. I already tried other models — please try again in 30 seconds.",err_net:"Can't reach Google. Check your phone's internet connection and turn off any VPN, then try again.",need_key:"👉 Photo recognition needs a free Gemini key: enter it in Plan → Settings (bottom).",err_key:"Invalid key, please check",err_quota:"Free quota reached, try again later",set_server:"Own server URL (optional)",set_pw:"Access password (if the server has one)",set_save:"Save & test",set_ok:"✓ Connected",set_fail:"✗ Can't reach the server, check the URL",fav_h:"⭐ Favorites (tap to log)",fav_empty:"No favorites yet. Tap ☆ on a photo result or a logged item to save it.",fav_this:"⭐ Save this meal as a favorite",fav_saved:"Saved ✓",adj_hint:"👆 Portion or calories off? Tap − / + to scale, or type the kcal directly (e.g. from the pack label). ✕ removes what you didn't eat",reset:"↺ Reset to AI estimate",log_it:"Log it",meals:["Breakfast","Lunch","Dinner","Snack"],
+ snap_tip:"💡 Get close and use good light. For packaged snacks, photograph the front of the pack — or the nutrition label on the back for better accuracy.",busy:"🔍 AI is analysing your food… (up to ~1 min)",mode_food:"🍽️ Food",mode_label:"🏷️ Nutrition label",snap_tip_label:"💡 Photograph the \"Nutrition Facts\" table on the back of the pack: get close, keep it in focus, avoid glare, and keep the whole table in frame. The AI reads the numbers; you choose how many servings you ate.",serv_u:" serving(s)",per_serv:"Per serving",pack_has:n=>`${n} servings per pack`,how_many:"How many servings did you eat?",whole_pack:n=>`Whole pack (${n})`,err_nolabel:"Couldn't read a nutrition label. Get closer, keep it in focus, avoid glare, and keep the whole table in frame.",
+ bk_h:"💾 Backup & restore",bk_help:"Your records live only on this phone — uninstalling the app or changing phones erases them. Back up now and then; restore whenever you need. (The backup excludes your Gemini key and thumbnails.)",bk_export:"Back up (share/copy)",bk_import:"Restore from the text below",bk_file:"📂 Choose backup file",bk_ph:"Your backup text appears here. To restore, paste a backup here, then tap \"Restore from the text below\".",bk_shared:"✓ Share sheet opened — save it somewhere safe (Notes, WhatsApp \"message yourself\", Drive…)",bk_copied:"✓ Copied to clipboard — paste it into Notes or \"message yourself\"",bk_manual:"Long-press the text above, select all, copy it and keep it somewhere safe",bk_bad:"This isn't a valid backup",bk_confirm:(d,w)=>`This replaces your current records with the backup (${d} days of meals, ${w} weights). Continue?`,bk_done:"✓ Restored",
+ low_h:"🤍 Gentle note: you've been eating on the light side",low_b:(a,g)=>`Over the last few days you logged about ${a} kcal on average (your goal is ${g}). Eating too little makes you more tired and hungry, and can lead to overeating later. If you just forgot to log, ignore this. Look at your weekly average — no need to be perfect every day.`,low_ok:"Got it",week_avg:(a,g,n)=>`7-day average ${a} kcal / goal ${g} (only the ${n} days with records)`,
+ rem_h:"⏰ Logging reminders",rem_help:"A daily nudge to log your meals. Works in the phone app only.",rem_b:"Breakfast",rem_l:"Lunch",rem_d:"Dinner",rem_save:"Save reminders",rem_web:"Reminders only work in the phone app (not in the web version)",rem_denied:"Notification permission is off. Allow it in phone Settings → Apps → LightCal → Notifications.",rem_ok:"✓ Reminders set",rem_err:"Couldn't set reminders: ",rem_title:"LightCal",rem_body:{b:"Had breakfast? Log it 📝",l:"Time to log lunch — a photo is enough 📷",d:"Log your dinner — you did well today 🌙"},
+ spd_btn:"🩺 Test AI speed (if photos are slow)",spd_run:"Testing… up to ~1 min",spd_nokey:"Enter and save your Gemini key first",busy_retry:"🔄 Connection is shaky — retrying with a smaller image…",err_slow:"Taking too long — your connection is slow or Google isn't responding. Check your network and try again in a moment.",pw_need:"🔒 Access password required",pw_unlock:"Unlock & continue",pw_wrong:"Wrong password",set_h:"⚙️ Settings",set_gkey:"Gemini API key (free, for photo recognition)",set_gkey_help:"Get one free at aistudio.google.com/apikey. It stays on this phone only.",upd_h:"🔄 App update",upd_btn:"Check for updates",upd_ver:"Current version: build ",upd_latest:"✓ You're on the latest version",upd_new:n=>`New version available: build ${n}`,upd_dl:"Download",upd_hint:"Open the downloaded file to update in place — your data is kept.",err_busy:"Google's AI is very busy right now. I already tried other models — please try again in 30 seconds.",err_net:"Can't reach Google. Check your phone's internet connection and turn off any VPN, then try again.",need_key:"👉 Photo recognition needs a free Gemini key: enter it in Plan → Settings (bottom).",err_key:"Invalid key, please check",err_quota:"Free quota reached, try again later",set_server:"Own server URL (optional)",set_pw:"Access password (if the server has one)",set_save:"Save & test",set_ok:"✓ Connected",set_fail:"✗ Can't reach the server, check the URL",fav_h:"⭐ Favorites (tap to log)",fav_empty:"No favorites yet. Tap ☆ on a photo result or a logged item to save it.",fav_this:"⭐ Save this meal as a favorite",fav_saved:"Saved ✓",adj_hint:"👆 Portion or calories off? Tap − / + to scale, or type the kcal directly (e.g. from the pack label). ✕ removes what you didn't eat",reset:"↺ Reset to AI estimate",log_it:"Log it",meals:["Breakfast","Lunch","Dinner","Snack"],
  conf:{high:"High",medium:"Medium",low:"Low (please adjust)"},accuracy:"Confidence",hscore:"Diet-friendly",
  err_fail:"Recognition failed",err_nofood:"No food found in this photo. Please retake.",err_img:"Couldn't read this image",this_meal:"This meal",photo_meal:"Photo meal",
  g:"g",
@@ -479,6 +513,7 @@ function render(){
   $("toToday").style.display = isToday ? "none" : "block";
   $("log").innerHTML = log.map((e,i)=>`<div class="item"><div style="display:flex;align-items:center;min-width:0">${e.img?`<img class="thumb" src="${e.img}" alt="">`:""}<div style="min-width:0"><b>${esc(e.name)}</b><small>${meals[e.meal]??""}${(e.p||e.c||e.f) ? ` · ${t("protein")} ${Math.round(e.p)} · ${t("carbs")} ${Math.round(e.c)} · ${t("fat")} ${Math.round(e.f)}` : ""}</small></div></div><div style="white-space:nowrap"><b>${Math.round(e.kcal)}</b> <button class="x" onclick="renameEntry(${i})" aria-label="rename">✎</button><button class="x" onclick="favEntry(${i})" aria-label="favorite">${isFav(e.name)?"★":"☆"}</button><button class="x" onclick="delEntry(${i})">✕</button></div></div>`).join("");
   renderAdvice(r.goal, left, log, isToday);
+  renderLow(r.goal);
   renderWeek(r.goal);
   renderFavs();
 }
@@ -498,6 +533,17 @@ function renderAdvice(goal, left, log, isToday){
   }
   el.textContent = txt; el.style.display = "block";
 }
+// 连续几天明显吃得偏少：温和提醒一次（只看前 3 天里记录了 2 条以上的日子，避免没记全造成误报）
+function renderLow(goal){
+  const el = $("lowAlert");
+  if (!profile || viewDate !== today() || store.get("lowDismiss", "") === today()) { el.style.display = "none"; return; }
+  const vals = [];
+  for (let k = 1; k <= 3; k++) { const d = new Date(); d.setDate(d.getDate()-k); const l = diary[iso(d)] || []; if (l.length >= 2) vals.push(l.reduce((a,e)=>a+e.kcal,0)); }
+  const avg = vals.length >= 2 ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
+  if (avg === null || avg >= goal*0.7) { el.style.display = "none"; return; }
+  el.innerHTML = `<b>${t("low_h")}</b><br>${t("low_b")(Math.round(avg), goal)}<br><button class="chipb" style="margin-top:8px" onclick="store.set('lowDismiss', today()); render()">${t("low_ok")}</button>`;
+  el.style.display = "block";
+}
 // 最近 7 天总览
 function renderWeek(goal){
   const rows = [];
@@ -508,6 +554,8 @@ function renderWeek(goal){
     rows.push(`<div class="wk${key===viewDate?" sel":""}" onclick="viewDate='${key}';render()"><span>${key.slice(5)}</span><div class="bar"><i style="width:${pct}%;background:${col}"></i></div><b>${kcal||"–"}</b></div>`);
   }
   $("week").innerHTML = rows.join("");
+  const vals = []; for (let k = 6; k >= 0; k--) { const d = new Date(); d.setDate(d.getDate()-k); const l = diary[iso(d)] || []; if (l.length) vals.push(l.reduce((a,e)=>a+e.kcal,0)); }
+  $("weekAvg").textContent = vals.length ? t("week_avg")(Math.round(vals.reduce((a,b)=>a+b,0)/vals.length), goal, vals.length) : "";
 }
 
 // ================= favorites =================
@@ -627,13 +675,57 @@ async function onPick(ev){
     if (d <= today() && d >= iso(new Date(Date.now() - 60*864e5))) photoDate = d;
   }
   $("err").textContent = ""; $("result").style.display = "none"; $("pwBox").style.display = "none"; $("nfHint").style.display = "none"; last = null;
-  try { pending = await shrink(f, 1024); $("preview").src = pending; $("preview").style.display = "block"; }
+  try { pending = await shrink(f, snapMode === "label" ? 1600 : 1024); $("preview").src = pending; $("preview").style.display = "block"; }
   catch(e){ $("err").textContent = "❌ " + e.message; pending = null; }
   ev.target.value = "";
   if (pending) analyze();
 }
 $("file").addEventListener("change", onPick);
 $("fileGal").addEventListener("change", onPick);
+const LABEL = {zh:`你是营养标签识别助手。图中是食品包装背面的「营养标签」（可能是马来文、英文或中文，例如 Maklumat Pemakanan / Nutrition Facts）。请直接读出标签上的数字，不要自己估算。
+只输出一个 JSON 对象，不要任何其他文字，格式：
+{
+  "is_food": true或false（图里有没有营养标签）,
+  "product": "产品名（标签或包装上能看到的名字）",
+  "serving_g": 每份的克数或毫升数（数字；读不到填 null）,
+  "servings_per_pack": 每包几份（数字；标签写每包1份就填 1；读不到填 null）,
+  "pack_g": 整包净重克数（读不到填 null）,
+  "per_serving": {"kcal":数字,"protein":克,"carbs":克,"fat":克,"sugar":克},
+  "per_100g": {"kcal":数字,"protein":克,"carbs":克,"fat":克} 或 null,
+  "confidence": "high|medium|low",
+  "tip": "一句话提醒，例如这一份的热量大约相当于多少米饭，或怎么吃更好"
+}
+规则：1）热量如果只写了 kJ，请除以 4.184 换算成 kcal。2）标签同时有「每份」和「每100克」两栏时，两栏都要填。3）如果只有每100克的数据，又能看到整包净重，就把整包当作一份：serving_g=净重，per_serving=每100克的数字×净重÷100。4）看不清的数字宁可填 null，不要猜。`,
+en:`You read food nutrition labels. The image shows the "Nutrition Facts" panel on the back of a food package (it may be in Malay, English or Chinese, e.g. Maklumat Pemakanan). Read the numbers printed on the label — do not estimate.
+Output ONLY one JSON object, no other text, in this format:
+{
+  "is_food": true or false (is there a nutrition label in the image),
+  "product": "product name as visible on the label/pack",
+  "serving_g": grams or ml per serving (number; null if unreadable),
+  "servings_per_pack": servings per pack (number; 1 if it says 1 serving per pack; null if unreadable),
+  "pack_g": net weight of the whole pack in grams (null if unreadable),
+  "per_serving": {"kcal":number,"protein":g,"carbs":g,"fat":g,"sugar":g},
+  "per_100g": {"kcal":number,"protein":g,"carbs":g,"fat":g} or null,
+  "confidence": "high|medium|low",
+  "tip": "one short tip, e.g. how much rice one serving equals, or how to eat it better"
+}
+Rules: 1) If energy is only in kJ, divide by 4.184 to get kcal. 2) If both per-serving and per-100g columns exist, fill both. 3) If only per-100g is given and the whole-pack net weight is visible, treat the whole pack as one serving: serving_g = net weight, per_serving = per-100g value x net weight / 100. 4) If a number is unclear, use null rather than guessing.`};
+let snapMode = "food";
+function setMode(m){
+  snapMode = m; $("mFood").classList.toggle("on", m==="food"); $("mLabel").classList.toggle("on", m==="label");
+  const k = m==="label" ? "snap_tip_label" : "snap_tip"; $("snapTip").dataset.i18n = k; $("snapTip").textContent = t(k);
+}
+// 把「营养标签」的读取结果，转成和食物识别相同的结构：一项食物，1 份 = 标签上的每份
+function labelToResult(j){
+  const num = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
+  const ps = j.per_serving || {}, p100 = j.per_100g || null, sg = num(j.serving_g);
+  let kcal = num(ps.kcal), protein = num(ps.protein), carbs = num(ps.carbs), fat = num(ps.fat);
+  if (!kcal && p100 && num(p100.kcal) && sg) { const f = sg/100; kcal = num(p100.kcal)*f; protein = num(p100.protein)*f; carbs = num(p100.carbs)*f; fat = num(p100.fat)*f; }
+  const spp = Math.max(1, num(j.servings_per_pack) || 1), ok = kcal > 0;
+  return {is_food: ok, label: true, dish: j.product || "", confidence: j.confidence || "medium", health_score: null, tip: j.tip || "", servingsPerPack: spp,
+    items: ok ? [{name: j.product || "", portion: (sg ? `${t("per_serv")} ${sg}g` : t("per_serv")) + (spp > 1 ? " · " + t("pack_has")(spp) : ""), kcal, protein, carbs, fat, m: 1, serv: true}] : [],
+    total: {kcal, protein, carbs, fat}};
+}
 const PROMPTS = {zh:`你是一位专业营养师。请分析这张食物照片，估算图中每样食物的份量与营养。
 只输出一个 JSON 对象，不要任何其他文字，格式：
 {
@@ -738,7 +830,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hintText = h => !h ? "" : (lang==="zh"
   ? `\n\n用户补充说明：这道菜/食物是「${h}」。请据此识别并估算热量，不要再怀疑它是什么；is_food 设为 true，dish 就用这个名字。`
   : `\n\nUser note: this food is "${h}". Use it to identify the food and estimate calories; set is_food to true and use that name as dish.`);
-async function geminiDirect(b64, key, hint = "", budget = TOTAL_MS){
+async function geminiDirect(b64, key, hint = "", budget = TOTAL_MS, mode = "food"){
   let names = await listGeminiModels(key), sawBusy = false, sawQuota = false, sawSlow = false, lastMsg = "", nonFood = null, offlineHits = 0, fetchFails = 0, httpBusy = false;
   const diag = [`img=${Math.round(b64.length*0.75/1024)}KB`, `online=${navigator.onLine}`];
   const deadline = Date.now() + budget;
@@ -753,7 +845,7 @@ async function geminiDirect(b64, key, hint = "", budget = TOTAL_MS){
       try {
         ({res, d} = await fetchJ(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
           method:"POST", headers:{"content-type":"application/json","x-goog-api-key":key},
-          body: JSON.stringify({contents:[{parts:[{inline_data:{mime_type:"image/jpeg",data:b64}},{text:PROMPTS[lang] + hintText(hint)}]}], generationConfig:gen})}));
+          body: JSON.stringify({contents:[{parts:[{inline_data:{mime_type:"image/jpeg",data:b64}},{text:(mode === "label" ? LABEL[lang] : PROMPTS[lang]) + hintText(hint)}]}], generationConfig:gen})}));
       } catch (e) {
         diag.push(`${model}: ${e.name}: ${e.message}`);
         if (e.name === "AbortError") { sawSlow = true; continue; }   // 这个模型太久没回应：换下一个
@@ -769,7 +861,7 @@ async function geminiDirect(b64, key, hint = "", budget = TOTAL_MS){
         const txt = (d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
         const m = txt.match(/\{[\s\S]*\}/);
         if (m) { try {
-          const j = JSON.parse(m[0]); j._model = model;
+          const j0 = JSON.parse(m[0]), j = mode === "label" ? labelToResult(j0) : j0; j._model = model;
           if (looksLikeFood(j)) return j;
           nonFood = nonFood || j; continue;           // 这个模型说「不是食物」：再问下一个模型要第二意见
         } catch {} }
@@ -804,17 +896,17 @@ async function analyze(hint = ""){
     const gkey = store.get("gkey","");
     if (gkey) { // 直连 Gemini：不需要任何服务器（APK 的默认方式）
       let j;
-      try { j = await geminiDirect(pending.split(",")[1], gkey, hint, 60000); }
+      try { j = await geminiDirect(pending.split(",")[1], gkey, hint, 60000, snapMode); }
       catch (e) {
         const netish = e.kind === "net" || e.kind === "slow" || e.kind === "fetchfail" || e.name === "AbortError" || /Failed to fetch|Load failed|NetworkError/i.test(e.message);
         if (!netish || pending.length * 0.75 / 1024 < 150) throw e;   // 图片本来就小，换小图没有意义
         // 网络类失败：手机流量上传大图容易断，换一张更小的图再试一次
         $("busy").textContent = t("busy_retry");
-        const small = await downscale(pending, 800, .7);
-        try { j = await geminiDirect(small.split(",")[1], gkey, hint, 40000); }
+        const small = await downscale(pending, snapMode === "label" ? 1200 : 800, .75);
+        try { j = await geminiDirect(small.split(",")[1], gkey, hint, 40000, snapMode); }
         catch (e2) { e2.diag = (e.diag || "") + " || retry(small): " + (e2.diag || e2.message); throw e2; }
       }
-      if (!looksLikeFood(j)) { dbg = j; throw new Error(t("err_nofood")); }
+      if (!looksLikeFood(j)) { dbg = j; throw new Error(t(j && j.label ? "err_nolabel" : "err_nofood")); }
       if (hint) j.dish = hint;
       last = j; showResult(j, true); return;
     }
@@ -900,10 +992,11 @@ function showResult(j, scroll){
   const tot = resultTotal(j);
   if (document.activeElement !== $("rDish")) $("rDish").value = j.dish || t("this_meal");
   $("rKcal").textContent = Math.round(tot.kcal);
-  $("rConf").textContent = `${t("accuracy")}: ${t("conf")[j.confidence]||t("conf").medium} · ${t("hscore")} ${j.health_score}/10`;
+  $("rConf").textContent = `${t("accuracy")}: ${t("conf")[j.confidence]||t("conf").medium}` + (j.health_score != null ? ` · ${t("hscore")} ${j.health_score}/10` : "");
+  $("rServ").innerHTML = j.label ? `<span class="muted">${t("how_many")}</span>` + [[.5,"½"],[1,"1"],[2,"2"]].map(([v,l]) => `<button class="chipb" onclick="setServ(${v})">${l}${t("serv_u")}</button>`).join("") + (j.servingsPerPack > 1 ? `<button class="chipb" onclick="setServ(${j.servingsPerPack})">${t("whole_pack")(j.servingsPerPack)}</button>` : "") : "";
   $("rItems").innerHTML = (j.items||[]).map((i,n)=>{ const m = i.m ?? 1;
     return `<div class="item${i.off?" off":""}"><div class="nm" style="min-width:0"><b>${esc(i.name)}</b><small>${esc(i.portion||"")}</small></div>
-      <div class="step"><button onclick="adjItem(${n},-1)" aria-label="-">−</button><em>${Math.round(m*100)}%</em><button onclick="adjItem(${n},1)" aria-label="+">+</button>
+      <div class="step"><button onclick="adjItem(${n},-1)" aria-label="-">−</button><em>${i.serv ? +m.toFixed(2) + t("serv_u") : Math.round(m*100) + "%"}</em><button onclick="adjItem(${n},1)" aria-label="+">+</button>
       <input class="kin" type="number" inputmode="numeric" min="0" value="${Math.round(i.kcal*m)}" onchange="setKcal(${n},this.value)" aria-label="kcal"><button class="x" onclick="toggleItem(${n})">${i.off?"↺":"✕"}</button></div></div>`; }).join("");
   $("rMac").textContent = `${t("protein")} ${Math.round(tot.protein)}g · ${t("carbs")} ${Math.round(tot.carbs)}g · ${t("fat")} ${Math.round(tot.fat)}g`;
   $("rTip").textContent = "💡 " + (j.tip || "");
@@ -916,14 +1009,69 @@ function setKcal(n, v){
   if (!(x >= 0) || !(i.kcal > 0)) { showResult(last,false); return; }
   i.m = Math.min(20, x / i.kcal); i.off = false; showResult(last,false);
 }
-function adjItem(n, dir){ const i = last.items[n]; i.m = Math.min(4, Math.max(STEP, Math.round(((i.m ?? 1) + dir*STEP)*100)/100)); showResult(last,false); }
+function adjItem(n, dir){
+  const i = last.items[n], st = i.serv ? .5 : STEP;
+  i.m = Math.min(i.serv ? 30 : 4, Math.max(st, Math.round(((i.m ?? 1) + dir*st)*100)/100)); showResult(last,false);
+}
+function setServ(v){ const i = last.items[0]; if (!i) return; i.m = v; i.off = false; showResult(last,false); }
 function toggleItem(n){ const i = last.items[n]; i.off = !i.off; showResult(last,false); }
 function resetItems(){ (last.items||[]).forEach(i=>{ i.m = 1; i.off = false; }); showResult(last,false); }
 async function saveResult(){
   const x = resultTotal(last); let img = "";
   try { if (pending) img = await makeThumb(pending); } catch {}
-  addEntry({name:(last.dish||"").trim() || t("photo_meal"), meal:+$("rMeal").value, kcal:x.kcal, p:x.protein, c:x.carbs, f:x.fat, img}, $("rDate").value);
+  const it0 = last.label && last.items[0], sfx = it0 && !it0.off && it0.m !== 1 ? ` ×${+it0.m.toFixed(2)}${t("serv_u")}` : "";
+  addEntry({name:((last.dish||"").trim() || t("photo_meal")) + sfx, meal:+$("rMeal").value, kcal:x.kcal, p:x.protein, c:x.carbs, f:x.fat, img}, $("rDate").value);
   last = null; pending = null; $("result").style.display = "none"; $("preview").style.display = "none"; go("today");
+}
+
+// ================= backup / restore =================
+function buildBackup(){
+  const d = {}; for (const k in diary) d[k] = diary[k].map(({img, ...e}) => e);   // 不含缩略图，文件小很多
+  return {app:"lightcal", v:1, at:new Date().toISOString(), diary:d, favs, weights, profile, lang};
+}
+async function exportData(){
+  const text = JSON.stringify(buildBackup()), msg = $("bkMsg"); $("bkBox").value = text;
+  try { if (navigator.share) { await navigator.share({title:"LightCal backup " + today(), text}); msg.textContent = t("bk_shared"); return; } }
+  catch (e) { if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); msg.textContent = t("bk_copied"); }
+  catch { $("bkBox").select(); msg.textContent = t("bk_manual"); }
+}
+function importData(){
+  let o; try { o = JSON.parse($("bkBox").value.trim()); } catch { alert(t("bk_bad")); return; }
+  if (!o || o.app !== "lightcal" || typeof o.diary !== "object" || !o.diary) { alert(t("bk_bad")); return; }
+  if (!confirm(t("bk_confirm")(Object.keys(o.diary).length, (o.weights||[]).length))) return;
+  store.set("prev_backup", {diary, favs, weights, profile});      // 恢复前先留一份现在的，万一选错
+  diary = o.diary; favs = o.favs || []; weights = o.weights || []; if (o.profile) profile = o.profile;
+  store.set("diary", diary); store.set("favs", favs); store.set("weights", weights); if (profile) store.set("profile", profile);
+  viewDate = today(); render(); renderPlan(); renderProgress(); $("bkMsg").textContent = t("bk_done");
+}
+$("bkFile").addEventListener("change", async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  $("bkBox").value = await f.text(); ev.target.value = ""; $("bkMsg").textContent = "";
+});
+
+// ================= reminders (phone app only) =================
+const REM_DEF = {b:{on:false, t:"09:30"}, l:{on:true, t:"14:00"}, d:{on:true, t:"21:00"}};
+let remind = store.get("remind", REM_DEF);
+const LN = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+function renderRemind(){ for (const [k, id] of [["b","B"],["l","L"],["d","D"]]) { const r = remind[k] || REM_DEF[k]; $("rem"+id).checked = !!r.on; $("rem"+id+"t").value = r.t; } }
+async function saveRemind(){
+  const msg = $("remMsg");
+  remind = {}; for (const [k, id] of [["b","B"],["l","L"],["d","D"]]) remind[k] = {on: $("rem"+id).checked, t: $("rem"+id+"t").value || REM_DEF[k].t};
+  store.set("remind", remind);
+  const ln = LN(); if (!ln) { msg.textContent = t("rem_web"); return; }
+  try {
+    const perm = await ln.requestPermissions();
+    if (perm.display !== "granted") { msg.textContent = t("rem_denied"); return; }
+    await ln.cancel({notifications:[{id:101},{id:102},{id:103}]});
+    const list = [];
+    for (const [k, id] of [["b",101],["l",102],["d",103]]) if (remind[k].on) {
+      const [h, m] = remind[k].t.split(":").map(Number);
+      list.push({id, title:t("rem_title"), body:t("rem_body")[k], schedule:{on:{hour:h, minute:m}, allowWhileIdle:true}});
+    }
+    if (list.length) await ln.schedule({notifications:list});
+    msg.textContent = t("rem_ok");
+  } catch (e) { msg.textContent = t("rem_err") + (e.message || e); }
 }
 
 // ================= guide =================
@@ -959,7 +1107,7 @@ function checkStatus(){
   if (window.Capacitor && !apiBase()) { $("aiOff").textContent = t("need_key"); $("aiOff").style.display = "block"; return; }
   $("aiOff").textContent = t("ai_off"); fetch(apiBase()+"/api/status").then(r=>r.json()).then(s=>{ $("aiOff").style.display = s.ai ? "none":"block"; }).catch(()=>{}); }
 if (window.Capacitor) { $("srvRow").style.display = "block"; $("srvIn").value = store.get("apiBase","") || (window.APP_CONFIG && APP_CONFIG.apiBase) || ""; }
-$("pwSet").value = store.get("pw",""); $("gkeySet").value = store.get("gkey","");
+$("pwSet").value = store.get("pw",""); $("gkeySet").value = store.get("gkey",""); renderRemind();
 checkStatus();
 if (window.APP_CONFIG && APP_CONFIG.build) {
   $("updCard").style.display = "block"; $("verTxt").textContent = t("upd_ver") + APP_CONFIG.build;
